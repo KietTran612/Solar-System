@@ -10,6 +10,7 @@ import type {
   SceneBounds,
   SceneContextValue,
 } from '@/types';
+import { calculateRenderScale } from '@/utils/scaleCalculations';
 
 const DEFAULT_SCENE_BOUNDS: SceneBounds = {
   center: [0, 0, 0],
@@ -80,8 +81,9 @@ export function SceneProvider({ children }: SceneProviderProps) {
           id: body.id,
           name: body.name,
           type: body.type,
+          parentId: body.parentId,
           position: bodyPositions.current[body.id] ?? [0, 0, 0],
-          radius: body.diameter,
+          radius: calculateRenderScale(body.diameter),
           visible: true,
           selected: body.id === selectedBodyId,
         })),

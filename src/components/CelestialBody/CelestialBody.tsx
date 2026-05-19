@@ -11,6 +11,10 @@ export interface CelestialBodyProps {
   position: [number, number, number];
   lodLevel: number;
   onSelect?: () => void;
+  onFocus?: () => void;
+  onHoverStart?: (position: { x: number; y: number }) => void;
+  onHoverMove?: (position: { x: number; y: number }) => void;
+  onHoverEnd?: () => void;
   scaleFactor?: number;
 }
 
@@ -19,6 +23,10 @@ export function CelestialBody({
   position,
   lodLevel,
   onSelect,
+  onFocus,
+  onHoverStart,
+  onHoverMove,
+  onHoverEnd,
   scaleFactor = 1,
 }: CelestialBodyProps) {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -59,6 +67,20 @@ export function CelestialBody({
       onClick={(event) => {
         event.stopPropagation();
         onSelect?.();
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        onHoverStart?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
+      }}
+      onPointerMove={(event) => {
+        onHoverMove?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
+      }}
+      onPointerOut={() => {
+        onHoverEnd?.();
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onFocus?.();
       }}
     />
   );

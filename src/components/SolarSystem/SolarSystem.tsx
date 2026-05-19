@@ -11,6 +11,10 @@ import { calculateOrbitRadius } from '@/utils/scaleCalculations';
 
 export interface SolarSystemProps {
   onBodySelect?: (bodyId: string) => void;
+  onBodyFocus?: (bodyId: string) => void;
+  onBodyHoverStart?: (bodyId: string, position: { x: number; y: number }) => void;
+  onBodyHoverMove?: (position: { x: number; y: number }) => void;
+  onBodyHoverEnd?: (bodyId: string) => void;
   onDataLoaded?: (data: CelestialDataSet) => void;
   onError?: (error: Error) => void;
   showOrbits?: boolean;
@@ -54,6 +58,10 @@ function getBodyPosition(body: CelestialBodyData, index: number): [number, numbe
 
 export function SolarSystem({
   onBodySelect,
+  onBodyFocus,
+  onBodyHoverStart,
+  onBodyHoverMove,
+  onBodyHoverEnd,
   onDataLoaded,
   onError,
   showOrbits = true,
@@ -154,6 +162,10 @@ export function SolarSystem({
           lodLevel={entry.lodLevel}
           scaleFactor={scaleFactor}
           onSelect={() => onBodySelect?.(entry.body.id)}
+          onFocus={() => onBodyFocus?.(entry.body.id)}
+          onHoverStart={(position) => onBodyHoverStart?.(entry.body.id, position)}
+          onHoverMove={onBodyHoverMove}
+          onHoverEnd={() => onBodyHoverEnd?.(entry.body.id)}
         />
       ))}
     </group>

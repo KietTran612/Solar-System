@@ -14,6 +14,8 @@ export interface AppConfig {
 }
 
 export * from './CelestialBody';
+export * from './camera';
+export * from './celestialInfo';
 export * from './LODConfiguration';
 export * from './PerformanceMetrics';
 export * from './SceneState';

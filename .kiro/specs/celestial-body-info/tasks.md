@@ -6,27 +6,27 @@ This implementation plan covers the development of an interactive celestial body
 
 ## Tasks
 
-- [ ] 1. Tạo type definitions và constants cho celestial body info
+- [x] 1. Tạo type definitions và constants cho celestial body info
   - Tạo `src/types/celestialInfo.ts` với `CelestialBodyInfoData`, `GalaxyInfoData`, `InfoTargetData`, `CelestialBodyHitTarget`, `CelestialBodyInfoState`
   - Tạo `src/celestial-info/constants.ts` với `NO_DATA_LABEL`, `TOOLTIP_DELAY_MS = 400`, breakpoint `INFO_PANEL_MOBILE_MAX_WIDTH = 768`
   - Export type qua barrel file nếu project đang dùng `src/types/index.ts`
   - _Requirements: 1.1, 2.1, 4.1, 5.2, 5.3, 6.1, 8.1_
 
-- [ ] 2. Implement formatter và mapper dữ liệu InfoPanel
+- [x] 2. Implement formatter và mapper dữ liệu InfoPanel
   - Tạo `src/celestial-info/infoFormatters.ts` để format kg, km, AU, ngày/năm, giờ/ngày, °C, năm ánh sáng và fallback `Không có dữ liệu`
   - Tạo `src/celestial-info/infoMappers.ts` để map solar-system body thành đúng 9 rows
   - Map galaxy data thành rows: tên, loại/loại thiên hà, đường kính, số lượng sao ước tính, tuổi, mô tả
   - Đảm bảo mọi field thiếu/null/undefined/NaN/chuỗi rỗng đều hiển thị `Không có dữ liệu`
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 6.2, 6.3_
 
-- [ ] 3. Viết unit tests cho formatter và mapper
+- [x] 3. Viết unit tests cho formatter và mapper
   - Test fallback cho `null`, `undefined`, `NaN`, chuỗi rỗng
   - Test body đầy đủ trả đúng 9 rows và không thiếu field
   - Test body thiếu một vài field vẫn render các field còn lại
   - Test galaxy data thiếu field dùng fallback đúng
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 6.2, 6.3_
 
-- [ ] 4. Implement CelestialBodyInfoProvider và hook public
+- [x] 4. Implement CelestialBodyInfoProvider và hook public
   - Tạo `src/celestial-info/CelestialBodyInfoProvider.tsx`
   - Quản lý `selectedId`, `hoveredId`, `tooltipVisible`, `tooltipScreenPosition`, `viewMode`
   - Cung cấp actions `selectBody`, `clearSelection`, `startHover`, `endHover`
@@ -34,7 +34,7 @@ This implementation plan covers the development of an interactive celestial body
   - Gọi optional `onSelectedBodyChange` để đồng bộ selected id với scene/camera nếu cần
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 3.1, 3.2, 3.3, 4.3, 4.4, 4.5_
 
-- [ ] 5. Implement SceneInteractionLayer cho pointer/click handling
+- [x] 5. Implement SceneInteractionLayer cho pointer/click handling
   - Tạo `src/celestial-info/SceneInteractionLayer.tsx` hoặc adapter tương đương trong component mesh hiện có
   - Gắn single-click body để gọi `selectBody(bodyId)` và `stopPropagation()`
   - Gắn click background/empty Scene để gọi `clearSelection()`
@@ -42,14 +42,14 @@ This implementation plan covers the development of an interactive celestial body
   - Không để double-click focus của `camera-controls` bị single-click handler phá vỡ
   - _Requirements: 1.1, 1.2, 1.4_
 
-- [ ] 6. Thêm Milky Way hit proxy cho Galaxy View
+- [x] 6. Thêm Milky Way hit proxy cho Galaxy View
   - Tạo invisible proxy mesh/bounding volume cho Milky Way thay vì raycast trực tiếp vào particle cloud
   - Chỉ enable proxy khi `viewMode === 'Galaxy'`
   - Click proxy gọi `selectBody('milky-way')`
   - Hover proxy dùng cùng tooltip flow nếu galaxy có name
   - _Requirements: 6.1, 6.2, 6.3, 4.1, 4.2_
 
-- [ ] 7. Implement tooltip controller
+- [x] 7. Implement tooltip controller
   - Tạo `src/celestial-info/tooltipController.ts` hoặc logic tương đương trong Provider
   - Dùng delay cố định 400ms trước khi hiển thị tooltip
   - Hủy timer và ẩn tooltip ngay khi pointer leave
@@ -58,7 +58,7 @@ This implementation plan covers the development of an interactive celestial body
   - Đảm bảo tối đa một tooltip visible tại mọi thời điểm
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 8. Implement Tooltip component
+- [x] 8. Implement Tooltip component
   - Tạo `src/components/Tooltip.tsx`
   - Render tên body ở vị trí screen-space từ pointer event
   - Đặt `pointer-events: none` để tooltip không chặn hover/click scene
@@ -66,7 +66,7 @@ This implementation plan covers the development of an interactive celestial body
   - Không render trên touch-only interaction nếu không có hover state
   - _Requirements: 4.1, 4.2, 4.3, 4.5_
 
-- [ ] 9. Implement InfoOverlayRoot và event isolation
+- [x] 9. Implement InfoOverlayRoot và event isolation
   - Tạo `src/components/InfoOverlayRoot.tsx`
   - Root overlay phủ fullscreen với `pointer-events: none`
   - Các phần tử tương tác như InfoPanel/FpsCounter dùng `pointer-events: auto`
@@ -74,7 +74,7 @@ This implementation plan covers the development of an interactive celestial body
   - Đảm bảo overlay không phá fullscreen canvas
   - _Requirements: 1.2, 1.3, 5.1, 5.4_
 
-- [ ] 10. Implement InfoPanel component
+- [x] 10. Implement InfoPanel component
   - Tạo `src/components/InfoPanel.tsx`
   - Render title, type, rows từ mapper và mô tả
   - Thêm nút đóng X gọi `clearSelection()`
@@ -82,14 +82,14 @@ This implementation plan covers the development of an interactive celestial body
   - Đặt scale note ở header/footer sticky để không bị ẩn khi scroll nội dung
   - _Requirements: 1.1, 1.3, 2.1, 2.2, 2.3, 7.1, 7.2_
 
-- [ ] 11. Implement responsive layout cho InfoPanel
+- [x] 11. Implement responsive layout cho InfoPanel
   - Desktop `> 768px`: panel nằm bên phải, width tối đa 320px
   - Mobile `<= 768px`: panel nằm phía dưới màn hình
   - Nội dung dài scroll trong panel, không scroll toàn Scene phía sau
   - Resize qua ngưỡng 768px đổi layout bằng CSS media query, không reload
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 12. Implement GlowEffectLayer
+- [x] 12. Implement GlowEffectLayer
   - Tạo `src/celestial-info/GlowEffectLayer.tsx`
   - Render halo/glow màu vàng cho selected solar-system body
   - Render glow/outline phù hợp cho galaxy proxy khi selected id là `milky-way`
@@ -98,7 +98,7 @@ This implementation plan covers the development of an interactive celestial body
   - Đảm bảo glow không nhấp nháy do render loop
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 6.1_
 
-- [ ] 13. Implement FpsCounter DevOverlay
+- [x] 13. Implement FpsCounter DevOverlay
   - Tạo `src/components/FpsCounter.tsx`
   - Chỉ render khi `import.meta.env.DEV === true`
   - Lấy FPS từ `scene-renderer`/PerformanceMonitor; không tạo bộ đo FPS riêng trong spec này
@@ -106,7 +106,7 @@ This implementation plan covers the development of an interactive celestial body
   - Đặt counter góc trên bên phải và tránh che InfoPanel desktop nếu cả hai cùng ở cạnh phải
   - _Requirements: 8.1, 8.2, 8.3_
 
-- [ ] 14. Tích hợp feature vào Scene/App
+- [x] 14. Tích hợp feature vào Scene/App
   - Wrap Scene hoặc app shell bằng `CelestialBodyInfoProvider`
   - Truyền adapter `bodies`, `viewMode`, `getInfoTargetData`, `currentFPS` từ `scene-renderer`/`camera-controls`
   - Mount `InfoOverlayRoot`, `InfoPanel`, `Tooltip`, `FpsCounter`, `GlowEffectLayer`

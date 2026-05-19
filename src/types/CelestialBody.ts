@@ -53,11 +53,14 @@ export interface CelestialBodyInstance {
 
 export interface CelestialBodyRef {
   id: string;
-  name: string;
+  name?: string;
   type: CelestialBodyType;
   position: [number, number, number];
   radius: number;
-  visible: boolean;
+  parentId?: string;
+  focusDistanceMultiplier?: number;
+  labelPriority?: number;
+  visible?: boolean;
   selected?: boolean;
   focused?: boolean;
 }
