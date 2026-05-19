@@ -1,32 +1,32 @@
 # Implementation Plan
 
-- [ ] 1. Tạo type definitions và constants cho time-travel-data
+- [x] 1. Tạo type definitions và constants cho time-travel-data
   - Tạo `src/types/timeTravel.ts` với `SimulationTimeState`, `TimeRange`, `EphemerisSample`, `EphemerisEntry`, `OrbitalElements`, `FetchStatus`
   - Tạo `src/time/timeConstants.ts` với speed levels, TimeRange 30 ngày, cache limit 50MB, timeout/rate-limit/loading constants
   - Export các type cần dùng từ `src/types/index.ts` nếu project đang dùng type barrel
   - _Requirements: 1.2, 2.3, 3.1, 6.2, 10.1, 11.1, 12.1_
 
-- [ ] 2. Implement time formatting và TimeRange utilities
+- [x] 2. Implement time formatting và TimeRange utilities
   - Tạo `src/time/timeFormatting.ts` để format UTC `"DD/MM/YYYY HH:MM:SS"`
   - Tạo `src/time/timeRange.ts` để tính TimeRange 30 ngày, next/previous range, range key
   - Đảm bảo TimeRange key ổn định cho cùng timestamp UTC
   - _Requirements: 1.2, 6.2, 10.3, 14.1_
 
-- [ ] 3. Implement SimulationTimeProvider
+- [x] 3. Implement SimulationTimeProvider
   - Tạo `src/time/SimulationTimeProvider.tsx`
   - Quản lý `currentTimeUtcMs`, `speedMultiplier`, `isPlaying`, `isCollapsed`
   - Cập nhật SimulationTime bằng `requestAnimationFrame`
   - Implement play, pause, setSpeed, fastForward, rewind, resetToNow, collapse/expand
   - _Requirements: 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [ ] 4. Implement TimeController UI
+- [x] 4. Implement TimeController UI
   - Tạo `src/components/TimeController.tsx`
   - Render bottom overlay với Play/Pause, rewind, fast-forward, speed slider, time display, "Về Hiện Tại", collapse button
   - Render collapsed state chỉ gồm expand button và time display
   - Hiển thị loading indicator và fallback warning từ ephemeris status
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.7, 4.1, 4.2, 4.3, 8.4, 13.3_
 
-- [ ] 5. Implement EphemerisCache
+- [x] 5. Implement EphemerisCache
   - Tạo `src/ephemeris/EphemerisCache.ts`
   - Implement set/get theo key `(celestialBodyId, timeRange)`
   - Track `byteSize`, `lastAccessedAt`, `totalBytes`, pinned current range
@@ -34,7 +34,7 @@
   - Log eviction count và freed bytes
   - _Requirements: 6.2, 7.3, 10.1, 10.2, 10.3, 10.4, 14.1, 14.4_
 
-- [ ] 6. Implement interpolation utilities
+- [x] 6. Implement interpolation utilities
   - Tạo `src/orbits/interpolation.ts`
   - Implement linear interpolation cho position và velocity
   - Return exact sample khi timestamp trùng sample
@@ -63,7 +63,7 @@
   - Fallback sang bundled J2000 elements nếu SBDB lỗi hoặc object không có dữ liệu
   - _Requirements: 7.2, 13.1, 13.2, 13.3_
 
-- [ ] 10. Implement EphemerisRequestQueue với rate limit
+- [x] 10. Implement EphemerisRequestQueue với rate limit
   - Tạo `src/ephemeris/EphemerisRequestQueue.ts`
   - Deduplicate request cùng `(bodyId, timeRange)`
   - Dispatch tối đa 1 JPL request mỗi 1000ms

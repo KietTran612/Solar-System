@@ -49,6 +49,105 @@ canvas {
   display: block;
 }
 
+.time-controller {
+  position: fixed;
+  right: 50%;
+  bottom: 16px;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(5, 9, 18, 0.82);
+  color: #ffffff;
+  transform: translateX(50%);
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+}
+
+.time-controller--collapsed {
+  padding: 6px 8px;
+}
+
+.time-controller button {
+  min-width: 42px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.time-controller button:hover {
+  background: rgba(74, 158, 255, 0.28);
+}
+
+.time-controller__speed {
+  display: grid;
+  min-width: 180px;
+  gap: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.time-controller__speed input {
+  width: 180px;
+  accent-color: var(--color-accent);
+}
+
+.time-controller__time {
+  min-width: 172px;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.time-controller__status,
+.time-controller__warning {
+  max-width: 220px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.time-controller__status {
+  color: #8fc7ff;
+}
+
+.time-controller__warning {
+  color: #ffd166;
+}
+
+@media (max-width: 720px) {
+  .time-controller {
+    right: 16px;
+    bottom: 12px;
+    left: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    transform: none;
+  }
+
+  .time-controller__speed,
+  .time-controller__speed input,
+  .time-controller__time {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 .scene-error {
   width: min(720px, calc(100vw - 32px));
   margin: 15vh auto 0;

@@ -1,6 +1,8 @@
 import { WebGLFallback } from './components/WebGLFallback';
 import { SceneRenderer } from './components/SceneRenderer';
+import { TimeController } from './components/TimeController';
 import { useWebGL } from './hooks/useWebGL';
+import { SimulationTimeProvider } from './time/SimulationTimeProvider';
 
 function App() {
   const webglResult = useWebGL();
@@ -15,7 +17,10 @@ function App() {
 
   return (
     <div id="scene-root" aria-label="Solar System scene root">
-      <SceneRenderer />
+      <SimulationTimeProvider>
+        <SceneRenderer />
+        <TimeController />
+      </SimulationTimeProvider>
     </div>
   );
 }

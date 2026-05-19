@@ -17,3 +17,4 @@ export * from './CelestialBody';
 export * from './LODConfiguration';
 export * from './PerformanceMetrics';
 export * from './SceneState';
+export * from './timeTravel';
