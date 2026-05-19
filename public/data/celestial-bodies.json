@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "scaleDisclaimer": "Sizes and distances are scaled for visibility, not to real proportions",
+    "sizeScaleFactor": 0.0001,
+    "distanceScaleFactor": 0.1
+  },
+  "sun": {
+    "id": "sun",
+    "name": "Sun",
+    "type": "star",
+    "mass": 1.9885e30,
+    "diameter": 1392700,
+    "surfaceTemperature": 5778,
+    "orbitalRadius": 0,
+    "orbitalPeriod": 0,
+    "orbitalInclination": 0,
+    "rotationPeriod": 25.05,
+    "textureUrl": "/textures/sun.jpg",
+    "color": "#ffcc33",
+    "emissive": "#ff9900",
+    "description": "The star at the center of the Solar System."
+  },
+  "planets": [
+    { "id": "mercury", "name": "Mercury", "type": "planet", "mass": 3.3011e23, "diameter": 4879, "surfaceTemperature": 440, "orbitalRadius": 0.39, "orbitalPeriod": 87.97, "orbitalInclination": 7.0, "rotationPeriod": 58.65, "textureUrl": "/textures/mercury.jpg", "color": "#9c8b7a", "description": "The smallest planet and closest planet to the Sun." },
+    { "id": "venus", "name": "Venus", "type": "planet", "mass": 4.8675e24, "diameter": 12104, "surfaceTemperature": 737, "orbitalRadius": 0.72, "orbitalPeriod": 224.7, "orbitalInclination": 3.39, "rotationPeriod": -243.02, "textureUrl": "/textures/venus.jpg", "color": "#d6b36a", "description": "A hot rocky planet with a dense atmosphere." },
+    { "id": "earth", "name": "Earth", "type": "planet", "mass": 5.97237e24, "diameter": 12742, "surfaceTemperature": 288, "orbitalRadius": 1.0, "orbitalPeriod": 365.26, "orbitalInclination": 0.0, "rotationPeriod": 0.997, "textureUrl": "/textures/earth.jpg", "color": "#2f7dd1", "description": "The home planet with liquid water and a nitrogen-oxygen atmosphere." },
+    { "id": "mars", "name": "Mars", "type": "planet", "mass": 6.4171e23, "diameter": 6779, "surfaceTemperature": 210, "orbitalRadius": 1.52, "orbitalPeriod": 686.98, "orbitalInclination": 1.85, "rotationPeriod": 1.03, "textureUrl": "/textures/mars.jpg", "color": "#c65f3a", "description": "A cold desert world with iron-rich surface dust." },
+    { "id": "jupiter", "name": "Jupiter", "type": "planet", "mass": 1.8982e27, "diameter": 139820, "surfaceTemperature": 165, "orbitalRadius": 5.2, "orbitalPeriod": 4332.59, "orbitalInclination": 1.3, "rotationPeriod": 0.41, "textureUrl": "/textures/jupiter.jpg", "color": "#d3a06c", "description": "The largest planet, a gas giant with strong bands and storms." },
+    { "id": "saturn", "name": "Saturn", "type": "planet", "mass": 5.6834e26, "diameter": 116460, "surfaceTemperature": 134, "orbitalRadius": 9.58, "orbitalPeriod": 10759.22, "orbitalInclination": 2.49, "rotationPeriod": 0.45, "textureUrl": "/textures/saturn.jpg", "color": "#d9c88d", "description": "A gas giant known for its bright ring system." },
+    { "id": "uranus", "name": "Uranus", "type": "planet", "mass": 8.681e25, "diameter": 50724, "surfaceTemperature": 76, "orbitalRadius": 19.2, "orbitalPeriod": 30685.4, "orbitalInclination": 0.77, "rotationPeriod": -0.72, "textureUrl": "/textures/uranus.jpg", "color": "#8bd3df", "description": "An ice giant with an extreme axial tilt." },
+    { "id": "neptune", "name": "Neptune", "type": "planet", "mass": 1.02413e26, "diameter": 49244, "surfaceTemperature": 72, "orbitalRadius": 30.05, "orbitalPeriod": 60189, "orbitalInclination": 1.77, "rotationPeriod": 0.67, "textureUrl": "/textures/neptune.jpg", "color": "#4066d6", "description": "A distant blue ice giant with fast winds." }
+  ],
+  "satellites": [
+    { "id": "moon", "name": "Moon", "type": "moon", "parentId": "earth", "mass": 7.342e22, "diameter": 3474, "surfaceTemperature": 220, "orbitalRadius": 0.00257, "orbitalPeriod": 27.32, "orbitalInclination": 5.14, "rotationPeriod": 27.32, "textureUrl": "/textures/moon.jpg", "color": "#b8b8b8", "description": "Earth's natural satellite." },
+    { "id": "phobos", "name": "Phobos", "type": "moon", "parentId": "mars", "mass": 1.0659e16, "diameter": 22.2, "surfaceTemperature": 233, "orbitalRadius": 0.000063, "orbitalPeriod": 0.32, "orbitalInclination": 1.08, "rotationPeriod": 0.32, "textureUrl": "/textures/moon.jpg", "color": "#8c7b6a", "description": "The larger inner moon of Mars." },
+    { "id": "deimos", "name": "Deimos", "type": "moon", "parentId": "mars", "mass": 1.4762e15, "diameter": 12.4, "surfaceTemperature": 233, "orbitalRadius": 0.000157, "orbitalPeriod": 1.26, "orbitalInclination": 1.79, "rotationPeriod": 1.26, "textureUrl": "/textures/moon.jpg", "color": "#8f8275", "description": "The smaller outer moon of Mars." },
+    { "id": "io", "name": "Io", "type": "moon", "parentId": "jupiter", "mass": 8.932e22, "diameter": 3643, "surfaceTemperature": 110, "orbitalRadius": 0.00282, "orbitalPeriod": 1.77, "orbitalInclination": 0.05, "rotationPeriod": 1.77, "textureUrl": "/textures/moon.jpg", "color": "#d8c16a", "description": "A volcanically active Galilean moon." },
+    { "id": "europa", "name": "Europa", "type": "moon", "parentId": "jupiter", "mass": 4.8e22, "diameter": 3122, "surfaceTemperature": 102, "orbitalRadius": 0.00449, "orbitalPeriod": 3.55, "orbitalInclination": 0.47, "rotationPeriod": 3.55, "textureUrl": "/textures/moon.jpg", "color": "#d7d1bd", "description": "An icy moon that may contain a subsurface ocean." },
+    { "id": "ganymede", "name": "Ganymede", "type": "moon", "parentId": "jupiter", "mass": 1.4819e23, "diameter": 5268, "surfaceTemperature": 110, "orbitalRadius": 0.00716, "orbitalPeriod": 7.15, "orbitalInclination": 0.2, "rotationPeriod": 7.15, "textureUrl": "/textures/moon.jpg", "color": "#9f9384", "description": "The largest moon in the Solar System." },
+    { "id": "callisto", "name": "Callisto", "type": "moon", "parentId": "jupiter", "mass": 1.0759e23, "diameter": 4821, "surfaceTemperature": 134, "orbitalRadius": 0.01258, "orbitalPeriod": 16.69, "orbitalInclination": 0.28, "rotationPeriod": 16.69, "textureUrl": "/textures/moon.jpg", "color": "#7f7368", "description": "A heavily cratered Galilean moon." },
+    { "id": "amalthea", "name": "Amalthea", "type": "moon", "parentId": "jupiter", "mass": 2.08e18, "diameter": 167, "surfaceTemperature": 120, "orbitalRadius": 0.00121, "orbitalPeriod": 0.5, "orbitalInclination": 0.37, "rotationPeriod": 0.5, "textureUrl": "/textures/moon.jpg", "color": "#9b6758", "description": "A small inner moon of Jupiter." },
+    { "id": "mimas", "name": "Mimas", "type": "moon", "parentId": "saturn", "mass": 3.7493e19, "diameter": 396, "surfaceTemperature": 64, "orbitalRadius": 0.00124, "orbitalPeriod": 0.94, "orbitalInclination": 1.57, "rotationPeriod": 0.94, "textureUrl": "/textures/moon.jpg", "color": "#bdb8ad", "description": "A small icy moon with a large impact crater." },
+    { "id": "enceladus", "name": "Enceladus", "type": "moon", "parentId": "saturn", "mass": 1.0802e20, "diameter": 504, "surfaceTemperature": 75, "orbitalRadius": 0.00159, "orbitalPeriod": 1.37, "orbitalInclination": 0.01, "rotationPeriod": 1.37, "textureUrl": "/textures/moon.jpg", "color": "#e1e6e8", "description": "An icy moon with active plumes." },
+    { "id": "tethys", "name": "Tethys", "type": "moon", "parentId": "saturn", "mass": 6.174e20, "diameter": 1062, "surfaceTemperature": 86, "orbitalRadius": 0.00197, "orbitalPeriod": 1.89, "orbitalInclination": 1.12, "rotationPeriod": 1.89, "textureUrl": "/textures/moon.jpg", "color": "#c9c9c4", "description": "A mid-sized icy moon of Saturn." },
+    { "id": "dione", "name": "Dione", "type": "moon", "parentId": "saturn", "mass": 1.095e21, "diameter": 1123, "surfaceTemperature": 87, "orbitalRadius": 0.00252, "orbitalPeriod": 2.74, "orbitalInclination": 0.02, "rotationPeriod": 2.74, "textureUrl": "/textures/moon.jpg", "color": "#bebfba", "description": "An icy moon with bright wispy terrain." },
+    { "id": "rhea", "name": "Rhea", "type": "moon", "parentId": "saturn", "mass": 2.3065e21, "diameter": 1528, "surfaceTemperature": 76, "orbitalRadius": 0.00352, "orbitalPeriod": 4.52, "orbitalInclination": 0.35, "rotationPeriod": 4.52, "textureUrl": "/textures/moon.jpg", "color": "#b6b2aa", "description": "Saturn's second-largest moon." },
+    { "id": "titan", "name": "Titan", "type": "moon", "parentId": "saturn", "mass": 1.3452e23, "diameter": 5150, "surfaceTemperature": 94, "orbitalRadius": 0.00817, "orbitalPeriod": 15.95, "orbitalInclination": 0.35, "rotationPeriod": 15.95, "textureUrl": "/textures/moon.jpg", "color": "#c7954c", "description": "A large moon with a dense nitrogen atmosphere." },
+    { "id": "iapetus", "name": "Iapetus", "type": "moon", "parentId": "saturn", "mass": 1.8056e21, "diameter": 1469, "surfaceTemperature": 110, "orbitalRadius": 0.0238, "orbitalPeriod": 79.32, "orbitalInclination": 15.47, "rotationPeriod": 79.32, "textureUrl": "/textures/moon.jpg", "color": "#9a9084", "description": "A two-toned outer moon of Saturn." },
+    { "id": "miranda", "name": "Miranda", "type": "moon", "parentId": "uranus", "mass": 6.59e19, "diameter": 472, "surfaceTemperature": 60, "orbitalRadius": 0.00087, "orbitalPeriod": 1.41, "orbitalInclination": 4.34, "rotationPeriod": 1.41, "textureUrl": "/textures/moon.jpg", "color": "#aaa8a2", "description": "A small moon with varied terrain." },
+    { "id": "ariel", "name": "Ariel", "type": "moon", "parentId": "uranus", "mass": 1.353e21, "diameter": 1158, "surfaceTemperature": 60, "orbitalRadius": 0.00128, "orbitalPeriod": 2.52, "orbitalInclination": 0.26, "rotationPeriod": 2.52, "textureUrl": "/textures/moon.jpg", "color": "#c4c3bd", "description": "One of the brighter moons of Uranus." },
+    { "id": "umbriel", "name": "Umbriel", "type": "moon", "parentId": "uranus", "mass": 1.172e21, "diameter": 1169, "surfaceTemperature": 75, "orbitalRadius": 0.00178, "orbitalPeriod": 4.14, "orbitalInclination": 0.13, "rotationPeriod": 4.14, "textureUrl": "/textures/moon.jpg", "color": "#706f6c", "description": "A dark moon of Uranus." },
+    { "id": "titania", "name": "Titania", "type": "moon", "parentId": "uranus", "mass": 3.527e21, "diameter": 1578, "surfaceTemperature": 70, "orbitalRadius": 0.00291, "orbitalPeriod": 8.71, "orbitalInclination": 0.08, "rotationPeriod": 8.71, "textureUrl": "/textures/moon.jpg", "color": "#b4b0aa", "description": "The largest moon of Uranus." },
+    { "id": "oberon", "name": "Oberon", "type": "moon", "parentId": "uranus", "mass": 3.014e21, "diameter": 1523, "surfaceTemperature": 70, "orbitalRadius": 0.0039, "orbitalPeriod": 13.46, "orbitalInclination": 0.07, "rotationPeriod": 13.46, "textureUrl": "/textures/moon.jpg", "color": "#9d9991", "description": "An outer major moon of Uranus." },
+    { "id": "triton", "name": "Triton", "type": "moon", "parentId": "neptune", "mass": 2.14e22, "diameter": 2707, "surfaceTemperature": 38, "orbitalRadius": 0.00237, "orbitalPeriod": -5.88, "orbitalInclination": 156.83, "rotationPeriod": -5.88, "textureUrl": "/textures/moon.jpg", "color": "#c2b6ad", "description": "Neptune's largest moon, orbiting retrograde." },
+    { "id": "proteus", "name": "Proteus", "type": "moon", "parentId": "neptune", "mass": 4.4e19, "diameter": 420, "surfaceTemperature": 51, "orbitalRadius": 0.00079, "orbitalPeriod": 1.12, "orbitalInclination": 0.52, "rotationPeriod": 1.12, "textureUrl": "/textures/moon.jpg", "color": "#77736e", "description": "A dark irregular moon of Neptune." }
+  ]
+}

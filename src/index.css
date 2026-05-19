@@ -1,0 +1,117 @@
+:root {
+  --color-bg: #000000;
+  --color-text: #ffffff;
+  --color-accent: #4a9eff;
+  --color-error: #ff4444;
+  --color-surface: #1a1a2e;
+  --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root,
+#scene-root {
+  width: 100%;
+  height: 100%;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+canvas {
+  display: block;
+}
+
+.scene-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene-error {
+  width: min(720px, calc(100vw - 32px));
+  margin: 15vh auto 0;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.scene-error button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: #001019;
+  font-weight: 700;
+}
+
+.webgl-fallback {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.webgl-fallback h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.webgl-fallback p {
+  max-width: 640px;
+  font-size: 1.1rem;
+}
+
+.webgl-fallback__panel {
+  width: min(100%, 520px);
+  padding: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent), transparent 55%);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+}
+
+.webgl-fallback__panel h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.webgl-fallback__panel ul {
+  padding-left: 1.25rem;
+  text-align: left;
+  line-height: 1.8;
+}
+
+.webgl-fallback__renderer {
+  font-size: 0.85rem;
+  opacity: 0.68;
+}
