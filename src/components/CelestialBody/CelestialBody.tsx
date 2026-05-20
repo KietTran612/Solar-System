@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { CelestialBodyData } from '@/types';
@@ -29,6 +29,11 @@ const ATMOSPHERE_COLORS: Record<string, string> = {
 };
 
 const GAS_GIANTS = new Set(['jupiter', 'saturn', 'uranus', 'neptune']);
+const CLOUD_TEXTURES: Record<string, string> = {
+  earth: '/textures/earth_clouds.jpg',
+  venus: '/textures/venus_atmosphere.jpg',
+};
+const SATURN_RING_TEXTURE_URL = '/textures/saturn_ring.png';
 
 const PLANET_TINTS: Record<string, [string, string]> = {
   mercury: ['#7f7468', '#c6b49f'],
@@ -142,6 +147,51 @@ function createProceduralMap(data: CelestialBodyData) {
   return texture;
 }
 
+function useOptionalTexture(textureUrl?: string) {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    if (!textureUrl) {
+      setTexture(null);
+      return undefined;
+    }
+
+    let disposed = false;
+    const loader = new THREE.TextureLoader();
+
+    loader.load(
+      textureUrl,
+      (loadedTexture) => {
+        if (disposed) {
+          loadedTexture.dispose();
+          return;
+        }
+
+        loadedTexture.colorSpace = THREE.SRGBColorSpace;
+        loadedTexture.wrapS = THREE.RepeatWrapping;
+        loadedTexture.wrapT = THREE.RepeatWrapping;
+        setTexture(loadedTexture);
+      },
+      undefined,
+      () => {
+        if (!disposed) {
+          setTexture(null);
+        }
+      },
+    );
+
+    return () => {
+      disposed = true;
+      setTexture((currentTexture) => {
+        currentTexture?.dispose();
+        return null;
+      });
+    };
+  }, [textureUrl]);
+
+  return texture;
+}
+
 export function CelestialBody({
   data,
   position,
@@ -153,8 +203,12 @@ export function CelestialBody({
   onHoverEnd,
   scaleFactor = 1,
 }: CelestialBodyProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const { material } = useLazyTexture(data.textureUrl, data.color);
+  const rotatingGroupRef = useRef<THREE.Group>(null);
+  const { material, texture } = useLazyTexture(data.textureUrl, data.color);
+  const cloudTexture = useOptionalTexture(CLOUD_TEXTURES[data.id]);
+  const ringTexture = useOptionalTexture(
+    data.id === 'saturn' ? SATURN_RING_TEXTURE_URL : undefined,
+  );
   const proceduralMap = useMemo(() => createProceduralMap(data), [data]);
   const radius = calculateRenderScale(data.diameter) * scaleFactor;
   const isStar = data.type === 'star';
@@ -211,24 +265,49 @@ export function CelestialBody({
 
     return new THREE.MeshBasicMaterial({
       color: '#dbc68a',
+      map: ringTexture,
+      alphaMap: ringTexture,
       transparent: true,
-      opacity: 0.56,
+      opacity: ringTexture ? 0.82 : 0.56,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-  }, [data.id]);
+  }, [data.id, ringTexture]);
+
+  const cloudGeometry = useMemo(() => {
+    if (!cloudTexture) {
+      return null;
+    }
+
+    return new THREE.SphereGeometry(radius * 1.018, widthSegments, heightSegments);
+  }, [cloudTexture, heightSegments, radius, widthSegments]);
+
+  const cloudMaterial = useMemo(() => {
+    if (!cloudTexture) {
+      return null;
+    }
+
+    return new THREE.MeshBasicMaterial({
+      map: cloudTexture,
+      transparent: true,
+      opacity: data.id === 'venus' ? 0.38 : 0.32,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+  }, [cloudTexture, data.id]);
 
   useFrame((_, delta) => {
-    if (meshRef.current) {
+    if (rotatingGroupRef.current) {
       const rotationDirection = data.rotationPeriod < 0 ? -1 : 1;
-      meshRef.current.rotation.y += delta * 0.15 * rotationDirection;
+      rotatingGroupRef.current.rotation.y += delta * 0.15 * rotationDirection;
     }
   });
 
   const bodyMaterial = useMemo(() => {
-    if (proceduralMap) {
-      material.map = proceduralMap;
-      material.bumpMap = proceduralMap;
+    const surfaceMap = texture ?? proceduralMap;
+    if (surfaceMap) {
+      material.map = surfaceMap;
+      material.bumpMap = surfaceMap;
       material.needsUpdate = true;
     }
 
@@ -242,17 +321,27 @@ export function CelestialBody({
     }
 
     return material;
-  }, [data.emissive, data.id, data.type, material, proceduralMap, radius]);
+  }, [data.emissive, data.id, data.type, material, proceduralMap, radius, texture]);
 
   useEffect(() => {
     return () => {
       atmosphereGeometry?.dispose();
       atmosphereMaterial?.dispose();
+      cloudGeometry?.dispose();
+      cloudMaterial?.dispose();
       proceduralMap?.dispose();
       ringGeometry?.dispose();
       ringMaterial?.dispose();
     };
-  }, [atmosphereGeometry, atmosphereMaterial, proceduralMap, ringGeometry, ringMaterial]);
+  }, [
+    atmosphereGeometry,
+    atmosphereMaterial,
+    cloudGeometry,
+    cloudMaterial,
+    proceduralMap,
+    ringGeometry,
+    ringMaterial,
+  ]);
 
   return (
     <group position={position} name={data.id}>
@@ -264,37 +353,41 @@ export function CelestialBody({
           rotation={[Math.PI / 2.65, 0, 0.22]}
         />
       )}
-      <mesh
-        ref={meshRef}
-        name={`${data.id}-surface`}
-        geometry={geometry}
-        material={bodyMaterial}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect?.();
-        }}
-        onPointerOver={(event) => {
-          event.stopPropagation();
-          onHoverStart?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
-        }}
-        onPointerMove={(event) => {
-          onHoverMove?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
-        }}
-        onPointerOut={() => {
-          onHoverEnd?.();
-        }}
-        onDoubleClick={(event) => {
-          event.stopPropagation();
-          onFocus?.();
-        }}
-      />
-      {atmosphereGeometry && atmosphereMaterial && (
+      <group ref={rotatingGroupRef} name={`${data.id}-rotating-body`}>
         <mesh
-          name={`${data.id}-atmosphere`}
-          geometry={atmosphereGeometry}
-          material={atmosphereMaterial}
+          name={`${data.id}-surface`}
+          geometry={geometry}
+          material={bodyMaterial}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect?.();
+          }}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            onHoverStart?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
+          }}
+          onPointerMove={(event) => {
+            onHoverMove?.({ x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
+          }}
+          onPointerOut={() => {
+            onHoverEnd?.();
+          }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            onFocus?.();
+          }}
         />
-      )}
+        {atmosphereGeometry && atmosphereMaterial && (
+          <mesh
+            name={`${data.id}-atmosphere`}
+            geometry={atmosphereGeometry}
+            material={atmosphereMaterial}
+          />
+        )}
+        {cloudGeometry && cloudMaterial && (
+          <mesh name={`${data.id}-clouds`} geometry={cloudGeometry} material={cloudMaterial} />
+        )}
+      </group>
     </group>
   );
 }
