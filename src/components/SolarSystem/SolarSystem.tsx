@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CelestialBody } from '@/components/CelestialBody';
+import { useSceneContext } from '@/components/SceneRenderer/SceneContext';
+import { getBodyPositionAtTime } from '@/orbits/orbitalPosition';
 import { celestialDataService } from '@/services/CelestialDataService';
 import { LODManager } from '@/services/LODManager';
+import { useSimulationTime } from '@/time/SimulationTimeProvider';
 import type { CelestialBodyData, CelestialDataSet } from '@/types';
 import { DEFAULT_LOD_CONFIG } from '@/types';
 import { createOrbitPath } from '@/utils/geometryHelpers';
@@ -27,6 +30,8 @@ interface BodyRenderInfo {
   lodLevel: number;
 }
 
+type LodLevelByBodyId = Record<string, number>;
+
 function OrbitLine({
   radius,
   material,
@@ -46,16 +51,6 @@ function OrbitLine({
   return <primitive object={object} />;
 }
 
-function getBodyPosition(body: CelestialBodyData, index: number): [number, number, number] {
-  if (body.type === 'star') {
-    return [0, 0, 0];
-  }
-
-  const radius = calculateOrbitRadius(body.orbitalRadius);
-  const angle = index * 0.78;
-  return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
-}
-
 export function SolarSystem({
   onBodySelect,
   onBodyFocus,
@@ -68,8 +63,10 @@ export function SolarSystem({
   scaleFactor = 1,
 }: SolarSystemProps) {
   const { camera } = useThree();
+  const { applyOrbitalPositions } = useSceneContext();
+  const { currentTimeUtcMs } = useSimulationTime();
   const [data, setData] = useState<CelestialDataSet | null>(null);
-  const [bodyInfo, setBodyInfo] = useState<BodyRenderInfo[]>([]);
+  const [lodLevels, setLodLevels] = useState<LodLevelByBodyId>({});
   const frameCount = useRef(0);
   const lodManager = useMemo(() => new LODManager(DEFAULT_LOD_CONFIG), []);
 
@@ -84,14 +81,13 @@ export function SolarSystem({
         }
 
         setData(loadedData);
-        setBodyInfo(
-          [loadedData.sun, ...loadedData.planets].map((body, index) => ({
-            body,
-            position: getBodyPosition(body, index),
-            lodLevel: lodManager.calculateLODLevel(
-              camera.position.distanceTo(new THREE.Vector3(...getBodyPosition(body, index))),
-            ),
-          })),
+        setLodLevels(
+          Object.fromEntries(
+            [loadedData.sun, ...loadedData.planets].map((body, index) => {
+              const position = getBodyPositionAtTime(body, index, Date.now());
+              return [body.id, lodManager.calculateLODLevel(camera.position.distanceTo(new THREE.Vector3(...position)))];
+            }),
+          ),
         );
         onDataLoaded?.(loadedData);
       })
@@ -106,6 +102,32 @@ export function SolarSystem({
     };
   }, [camera.position, lodManager, onDataLoaded, onError]);
 
+  const bodyInfo = useMemo<BodyRenderInfo[]>(() => {
+    if (!data) {
+      return [];
+    }
+
+    return [data.sun, ...data.planets].map((body, index) => ({
+      body,
+      position: getBodyPositionAtTime(body, index, currentTimeUtcMs),
+      lodLevel: lodLevels[body.id] ?? 0,
+    }));
+  }, [currentTimeUtcMs, data, lodLevels]);
+
+  useEffect(() => {
+    if (!data) {
+      return;
+    }
+
+    applyOrbitalPositions(
+      Object.fromEntries(bodyInfo.map((entry) => [entry.body.id, entry.position])),
+    );
+  }, [applyOrbitalPositions, bodyInfo, data]);
+
+  /*
+    Keep the camera-oriented LOD state separate from the time-driven position state
+    so orbit motion can update continuously without waiting for LOD refreshes.
+  */
   useFrame(({ camera: frameCamera }) => {
     if (!data) {
       return;
@@ -116,14 +138,20 @@ export function SolarSystem({
       return;
     }
 
-    setBodyInfo((currentBodies) =>
-      currentBodies.map((entry) => {
-        const vector = new THREE.Vector3(...entry.position);
-        const distance = frameCamera.position.distanceTo(vector);
-        const lodLevel = lodManager.calculateLODLevel(distance);
-        return lodLevel === entry.lodLevel ? entry : { ...entry, lodLevel };
-      }),
-    );
+    setLodLevels((currentLevels) => {
+      const nextLevels = Object.fromEntries(
+        [data.sun, ...data.planets].map((body, index) => {
+          const position = getBodyPositionAtTime(body, index, currentTimeUtcMs);
+          const vector = new THREE.Vector3(...position);
+          const distance = frameCamera.position.distanceTo(vector);
+          return [body.id, lodManager.calculateLODLevel(distance)];
+        }),
+      );
+
+      return Object.entries(nextLevels).every(([bodyId, lodLevel]) => currentLevels[bodyId] === lodLevel)
+        ? currentLevels
+        : nextLevels;
+    });
   });
 
   const orbitMaterial = useMemo(

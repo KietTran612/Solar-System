@@ -27,6 +27,15 @@ describe('TimeController', () => {
     expect(screen.getByText('Speed -10x')).toBeTruthy();
   });
 
+  it('starts playback when the speed slider changes', () => {
+    renderController();
+
+    fireEvent.change(screen.getByLabelText('Toc do thoi gian'), { target: { value: '3' } });
+
+    expect(screen.getByText('Speed 100x')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tam dung thoi gian' })).toBeTruthy();
+  });
+
   it('supports reset to now and collapsed view', () => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 4, 20, 1, 2, 3));
     renderController();

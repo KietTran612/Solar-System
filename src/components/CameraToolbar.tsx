@@ -13,7 +13,7 @@ export function CameraToolbar() {
   } = useCameraControls();
 
   return (
-    <Html fullscreen prepend>
+    <Html fullscreen prepend style={{ pointerEvents: 'none' }}>
       <div className="camera-toolbar" role="toolbar" aria-label="Camera controls">
         <div className="camera-toolbar__status" aria-live="polite">
           {viewMode}

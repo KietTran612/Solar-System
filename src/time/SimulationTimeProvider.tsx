@@ -118,7 +118,11 @@ export function SimulationTimeProvider({
   }, []);
 
   const setSpeed = useCallback((speedMultiplier: number) => {
-    setState((current) => ({ ...current, speedMultiplier: normalizeSpeed(speedMultiplier) }));
+    setState((current) => ({
+      ...current,
+      speedMultiplier: normalizeSpeed(speedMultiplier),
+      isPlaying: true,
+    }));
   }, []);
 
   const fastForward = useCallback(() => {

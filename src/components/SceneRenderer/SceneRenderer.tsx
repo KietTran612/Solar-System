@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
 import { CameraControlsProvider } from '@/camera/CameraControlsProvider';
@@ -71,8 +71,9 @@ function SceneContents({ onError }: { onError?: (error: Error) => void }) {
   const actions = useSceneActions();
   const cameraControls = useCameraControls();
   const celestialInfo = useCelestialBodyInfo();
+  const { applyOrbitalPositions } = context;
 
-  const handleDataLoaded = (dataSet: CelestialDataSet) => {
+  const handleDataLoaded = useCallback((dataSet: CelestialDataSet) => {
     const bodies = [dataSet.sun, ...dataSet.planets];
     const bodyPositions = Object.fromEntries(
       bodies.map((body, index) => [
@@ -95,16 +96,16 @@ function SceneContents({ onError }: { onError?: (error: Error) => void }) {
     );
 
     actions.setDataSet(dataSet);
-    context.applyOrbitalPositions({
+    applyOrbitalPositions({
       ...bodyPositions,
       ...satellitePositions,
     });
-  };
+  }, [actions, applyOrbitalPositions]);
 
-  const handleError = (error: Error) => {
+  const handleError = useCallback((error: Error) => {
     console.error(error);
     onError?.(error);
-  };
+  }, [onError]);
 
   return (
     <>

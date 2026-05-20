@@ -1,4 +1,4 @@
-export const TIME_SPEEDS = [1, 10, 100, 1_000, 10_000, 100_000] as const;
+export const TIME_SPEEDS = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000] as const;
 export const TIME_RANGE_DAYS = 30;
 export const INITIAL_PREFETCH_DAYS = 30;
 export const EPHEMERIS_CACHE_MAX_BYTES = 50 * 1024 * 1024;

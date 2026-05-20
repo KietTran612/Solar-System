@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { TIME_SPEEDS } from '@/time/timeConstants';
 import { formatSimulationTimeUtc } from '@/time/timeFormatting';
 import { useSimulationTime } from '@/time/SimulationTimeProvider';
@@ -25,11 +26,44 @@ function sliderLevelToSpeed(level: number): number {
   return TIME_SPEEDS[speedIndex] * direction;
 }
 
+function useRepeatAction(action: () => void) {
+  const intervalRef = useRef<number | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  const stop = useCallback(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  }, []);
+
+  const start = useCallback(() => {
+    stop();
+    action();
+    timeoutRef.current = window.setTimeout(() => {
+      intervalRef.current = window.setInterval(action, 180);
+    }, 320);
+  }, [action, stop]);
+
+  useEffect(() => stop, [stop]);
+
+  return { start, stop };
+}
+
 export function TimeController({ fetchStatus }: TimeControllerProps) {
   const simulationTime = useSimulationTime();
   const formattedTime = formatSimulationTimeUtc(simulationTime.currentTimeUtcMs);
   const speedLabel = `${simulationTime.speedMultiplier.toLocaleString('en-US')}x`;
   const sliderLevel = speedToSliderLevel(simulationTime.speedMultiplier);
+  const rewindRepeat = useRepeatAction(simulationTime.rewind);
+  const fastForwardRepeat = useRepeatAction(simulationTime.fastForward);
+  const rewindPointerHandledRef = useRef(false);
+  const fastForwardPointerHandledRef = useRef(false);
 
   if (simulationTime.isCollapsed) {
     return (
@@ -53,10 +87,46 @@ export function TimeController({ fetchStatus }: TimeControllerProps) {
       >
         {simulationTime.isPlaying ? 'Pause' : 'Play'}
       </button>
-      <button type="button" aria-label="Tua nguoc" onClick={simulationTime.rewind}>
+      <button
+        type="button"
+        aria-label="Tua nguoc"
+        onClick={() => {
+          if (rewindPointerHandledRef.current) {
+            rewindPointerHandledRef.current = false;
+            return;
+          }
+          simulationTime.rewind();
+        }}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          rewindPointerHandledRef.current = true;
+          rewindRepeat.start();
+        }}
+        onPointerUp={rewindRepeat.stop}
+        onPointerCancel={rewindRepeat.stop}
+        onPointerLeave={rewindRepeat.stop}
+      >
         Back
       </button>
-      <button type="button" aria-label="Tua nhanh" onClick={simulationTime.fastForward}>
+      <button
+        type="button"
+        aria-label="Tua nhanh"
+        onClick={() => {
+          if (fastForwardPointerHandledRef.current) {
+            fastForwardPointerHandledRef.current = false;
+            return;
+          }
+          simulationTime.fastForward();
+        }}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          fastForwardPointerHandledRef.current = true;
+          fastForwardRepeat.start();
+        }}
+        onPointerUp={fastForwardRepeat.stop}
+        onPointerCancel={fastForwardRepeat.stop}
+        onPointerLeave={fastForwardRepeat.stop}
+      >
         Fast
       </button>
       <label className="time-controller__speed">

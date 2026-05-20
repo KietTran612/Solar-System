@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import { celestialDataService } from '@/services/CelestialDataService';
 import type {
@@ -35,9 +35,15 @@ export function SceneProvider({ children }: SceneProviderProps) {
   const [qualityLevel, setQualityLevel] = useState<QualityLevel>('high');
   const [selectedBodyId, setSelectedBodyId] = useState<string | null>(null);
   const [dataSet, setDataSet] = useState<CelestialDataSet | null>(null);
+  const [, setPositionVersion] = useState(0);
   const bodyPositions = useRef<Record<string, [number, number, number]>>({});
   const cameraMoveCallbacks = useRef(new Set<(camera: THREE.Camera) => void>());
   const bodySelectCallbacks = useRef(new Set<(bodyId: string | null) => void>());
+
+  const applyOrbitalPositions = useCallback((positions: Record<string, [number, number, number]>) => {
+    bodyPositions.current = { ...bodyPositions.current, ...positions };
+    setPositionVersion((version) => version + 1);
+  }, []);
 
   const actions = useMemo<SceneContextActionsProps>(
     () => ({
@@ -100,9 +106,7 @@ export function SceneProvider({ children }: SceneProviderProps) {
           visible: true,
           priority: body.type === 'planet' || body.id === selectedBodyId,
         })),
-      applyOrbitalPositions: (positions: Record<string, [number, number, number]>) => {
-        bodyPositions.current = { ...bodyPositions.current, ...positions };
-      },
+      applyOrbitalPositions,
       onCameraMove: (callback: (camera: THREE.Camera) => void) => {
         cameraMoveCallbacks.current.add(callback);
         return () => cameraMoveCallbacks.current.delete(callback);
@@ -116,6 +120,7 @@ export function SceneProvider({ children }: SceneProviderProps) {
       camera,
       currentFPS,
       error,
+      applyOrbitalPositions,
       initialized,
       loading,
       qualityLevel,
