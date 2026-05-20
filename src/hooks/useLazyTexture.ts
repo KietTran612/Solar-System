@@ -25,6 +25,8 @@ export function useLazyTexture(textureUrl: string, placeholderColor: string): La
         }
 
         loadedTexture.colorSpace = THREE.SRGBColorSpace;
+        loadedTexture.wrapS = THREE.RepeatWrapping;
+        loadedTexture.wrapT = THREE.RepeatWrapping;
         setTexture(loadedTexture);
         setLoading(false);
       },
@@ -50,6 +52,8 @@ export function useLazyTexture(textureUrl: string, placeholderColor: string): La
     return new THREE.MeshStandardMaterial({
       color: texture ? '#ffffff' : placeholderColor,
       map: texture,
+      bumpMap: texture,
+      bumpScale: texture ? 0.035 : 0,
       roughness: 0.85,
       metalness: 0.05,
     });

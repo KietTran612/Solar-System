@@ -61,6 +61,8 @@ export interface CameraControlsContextValue extends CameraControlState {
   animationRequest: CameraAnimationRequest | null;
   onLODChange?: (lodStates: LODState[]) => void;
   focusBody: (bodyId: string) => void;
+  zoomInBody: (bodyId: string) => void;
+  zoomOutBody: (bodyId: string) => void;
   goToGalaxy: () => void;
   goToSolarSystem: () => void;
   resetCamera: () => void;

@@ -4,7 +4,6 @@ import { PerspectiveCamera } from '@react-three/drei';
 import { CameraControlsProvider } from '@/camera/CameraControlsProvider';
 import { CameraRig } from '@/camera/CameraRig';
 import { LODController } from '@/camera/LODController';
-import { CameraToolbar } from '@/components/CameraToolbar';
 import { InfoOverlayRoot } from '@/components/InfoOverlayRoot';
 import { GalaxyRenderer } from '@/components/GalaxyRenderer';
 import { LabelLayer } from '@/components/LabelLayer';
@@ -73,39 +72,45 @@ function SceneContents({ onError }: { onError?: (error: Error) => void }) {
   const celestialInfo = useCelestialBodyInfo();
   const { applyOrbitalPositions } = context;
 
-  const handleDataLoaded = useCallback((dataSet: CelestialDataSet) => {
-    const bodies = [dataSet.sun, ...dataSet.planets];
-    const bodyPositions = Object.fromEntries(
-      bodies.map((body, index) => [
-        body.id,
-        body.type === 'star'
-          ? ([0, 0, 0] as [number, number, number])
-          : ([
-              Math.cos(index * 0.78) * calculateOrbitRadius(body.orbitalRadius),
-              0,
-              Math.sin(index * 0.78) * calculateOrbitRadius(body.orbitalRadius),
-            ] as [number, number, number]),
-      ]),
-    );
+  const handleDataLoaded = useCallback(
+    (dataSet: CelestialDataSet) => {
+      const bodies = [dataSet.sun, ...dataSet.planets];
+      const bodyPositions = Object.fromEntries(
+        bodies.map((body, index) => [
+          body.id,
+          body.type === 'star'
+            ? ([0, 0, 0] as [number, number, number])
+            : ([
+                Math.cos(index * 0.78) * calculateOrbitRadius(body.orbitalRadius),
+                0,
+                Math.sin(index * 0.78) * calculateOrbitRadius(body.orbitalRadius),
+              ] as [number, number, number]),
+        ]),
+      );
 
-    const satellitePositions = Object.fromEntries(
-      dataSet.satellites.map((planet) => [
-        planet.id,
-        [planet.orbitalRadius, 0, 0] as [number, number, number],
-      ]),
-    );
+      const satellitePositions = Object.fromEntries(
+        dataSet.satellites.map((planet) => [
+          planet.id,
+          [planet.orbitalRadius, 0, 0] as [number, number, number],
+        ]),
+      );
 
-    actions.setDataSet(dataSet);
-    applyOrbitalPositions({
-      ...bodyPositions,
-      ...satellitePositions,
-    });
-  }, [actions, applyOrbitalPositions]);
+      actions.setDataSet(dataSet);
+      applyOrbitalPositions({
+        ...bodyPositions,
+        ...satellitePositions,
+      });
+    },
+    [actions, applyOrbitalPositions],
+  );
 
-  const handleError = useCallback((error: Error) => {
-    console.error(error);
-    onError?.(error);
-  }, [onError]);
+  const handleError = useCallback(
+    (error: Error) => {
+      console.error(error);
+      onError?.(error);
+    },
+    [onError],
+  );
 
   return (
     <>
@@ -158,7 +163,6 @@ function CameraControlledScene({ onError }: { onError?: (error: Error) => void }
       <CameraInfoBridge onViewModeChange={celestialInfo.setViewMode} />
       <LODController />
       <LabelLayer />
-      <CameraToolbar />
       <Suspense fallback={null}>
         <SceneContents onError={onError} />
       </Suspense>
@@ -166,7 +170,11 @@ function CameraControlledScene({ onError }: { onError?: (error: Error) => void }
   );
 }
 
-function CameraInfoBridge({ onViewModeChange }: { onViewModeChange: (viewMode: ViewMode) => void }) {
+function CameraInfoBridge({
+  onViewModeChange,
+}: {
+  onViewModeChange: (viewMode: ViewMode) => void;
+}) {
   const { viewMode } = useCameraControls();
 
   useEffect(() => {

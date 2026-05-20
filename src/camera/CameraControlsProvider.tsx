@@ -27,6 +27,16 @@ const DEFAULT_POSE: CameraPose = {
   target: [0, 0, 0],
 };
 
+export const CAMERA_ZOOM_BODY_EVENT = 'camera:zoom-body';
+export const CAMERA_COMMAND_EVENT = 'camera:command';
+
+export type CameraCommand = 'galaxy' | 'solar-system' | 'reset' | 'toggle-labels';
+
+export interface CameraZoomBodyEventDetail {
+  bodyId: string;
+  direction: 'in' | 'out';
+}
+
 const CameraControlsContext = createContext<CameraControlsContextValue | null>(null);
 
 export function CameraControlsProvider({
@@ -92,6 +102,64 @@ export function CameraControlsProvider({
     [bodies, startAnimation],
   );
 
+  const zoomBody = useCallback(
+    (bodyId: string, zoomFactor: number) => {
+      const body = bodies.find((candidate) => candidate.id === bodyId);
+
+      if (!body || !Number.isFinite(body.radius) || body.radius <= 0) {
+        if (import.meta.env.DEV) {
+          console.warn(`Cannot zoom body "${bodyId}": missing position or radius`);
+        }
+        return;
+      }
+
+      const target = new Vector3(...body.position);
+      const currentPosition = new Vector3(...currentPoseRef.current.position);
+      const direction = currentPosition.sub(target);
+      const currentDistance = direction.length();
+      const fallbackDirection = new Vector3(0, 0.35, 1).normalize();
+      const nextDistance = clampZoomDistance(
+        Math.max(body.radius * 2.35, currentDistance * zoomFactor),
+      );
+
+      const nextDirection = direction.lengthSq() > 0 ? direction.normalize() : fallbackDirection;
+
+      startAnimation(
+        {
+          target: target.toArray(),
+          position: target.clone().add(nextDirection.multiplyScalar(nextDistance)).toArray(),
+        },
+        450,
+        () => {
+          setFocusedBodyId(body.id);
+        },
+      );
+    },
+    [bodies, startAnimation],
+  );
+
+  const zoomInBody = useCallback((bodyId: string) => zoomBody(bodyId, 0.58), [zoomBody]);
+
+  const zoomOutBody = useCallback((bodyId: string) => zoomBody(bodyId, 1.7), [zoomBody]);
+
+  useEffect(() => {
+    const handleZoomBody = (event: Event) => {
+      const detail = (event as CustomEvent<CameraZoomBodyEventDetail>).detail;
+      if (!detail?.bodyId) {
+        return;
+      }
+
+      if (detail.direction === 'in') {
+        zoomInBody(detail.bodyId);
+      } else {
+        zoomOutBody(detail.bodyId);
+      }
+    };
+
+    window.addEventListener(CAMERA_ZOOM_BODY_EVENT, handleZoomBody);
+    return () => window.removeEventListener(CAMERA_ZOOM_BODY_EVENT, handleZoomBody);
+  }, [zoomInBody, zoomOutBody]);
+
   const startViewModeAnimation = useCallback(
     (mode: ViewMode) => {
       const preset = resolveViewPreset(mode, sceneBounds);
@@ -118,6 +186,25 @@ export function CameraControlsProvider({
     setLabelsEnabled((enabled) => !enabled);
   }, []);
 
+  useEffect(() => {
+    const handleCameraCommand = (event: Event) => {
+      const command = (event as CustomEvent<CameraCommand>).detail;
+
+      if (command === 'galaxy') {
+        goToGalaxy();
+      } else if (command === 'solar-system') {
+        goToSolarSystem();
+      } else if (command === 'reset') {
+        resetCamera();
+      } else if (command === 'toggle-labels') {
+        toggleLabels();
+      }
+    };
+
+    window.addEventListener(CAMERA_COMMAND_EVENT, handleCameraCommand);
+    return () => window.removeEventListener(CAMERA_COMMAND_EVENT, handleCameraCommand);
+  }, [goToGalaxy, goToSolarSystem, resetCamera, toggleLabels]);
+
   const completeAnimation = useCallback((requestId: number) => {
     setAnimationRequest((currentRequest) => {
       if (currentRequest?.id === requestId) {
@@ -143,6 +230,8 @@ export function CameraControlsProvider({
       selectedBodyId: selectedBodyState,
       isAnimating,
       focusBody,
+      zoomInBody,
+      zoomOutBody,
       goToGalaxy,
       goToSolarSystem,
       resetCamera,
@@ -171,6 +260,8 @@ export function CameraControlsProvider({
       updateCurrentPose,
       viewMode,
       zoomDistance,
+      zoomInBody,
+      zoomOutBody,
     ],
   );
 

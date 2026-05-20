@@ -161,6 +161,13 @@ canvas {
   line-height: 1.15;
 }
 
+.info-panel__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
 .info-panel__type {
   margin: 0;
   color: #8fc7ff;
@@ -170,6 +177,7 @@ canvas {
   text-transform: uppercase;
 }
 
+.info-panel__action,
 .info-panel__close {
   width: 34px;
   height: 34px;
@@ -181,6 +189,17 @@ canvas {
   line-height: 1;
 }
 
+.info-panel__action {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.info-panel__action:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+
+.info-panel__action:not(:disabled):hover,
 .info-panel__close:hover {
   background: rgba(255, 255, 255, 0.16);
 }
